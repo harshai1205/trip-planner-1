@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Wayfarer — Trip planner</title>
+  <sty
+      color-scheme: light;
+      --ink: #19231f;
+      --muted: #75817a;
+      --line: #e8ebe6;
+      --paper: #fff;
+      --canvas: #f6f7f4;
+      --green: #315d4c;
+      --green-dark: #244638;
+      --green-soft: #e9f0eb;
+      --orange: #e98258;
+      --orange-soft: #fff0e9;
+      --blue: #718caa;
+      --shadow: 0 14px 34px rgba(31, 48, 39, .06);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(49, 93, 76, .25);
+      outline-offset: 2px;
+    }
+    .app { min-height: 100vh; }
+    .sidebar {
+      width: 238px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      padding: 27px 17px 20px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 12px; margin-bottom: 42px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 11px; color: #fff; background: var(--green);
+    }
+    .brand-mark svg { width: 19px; height: 19px; }
+    .brand-name { font-size: 17px; font-weight: 750; letter-spacing: -.7px; }
+    .side-label { padding: 0 12px; margin: 0 0 11px; color: #a0aaa3; font-size: 10px; font-weight: 750; letter-spacing: 1.25px; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; }
+    .nav button {
+      display: flex; width: 100%; align-items: center; gap: 13px;
+      padding: 11px 12px; border: 0; border-radius: 10px; text-align: left;
+      background: transparent; color: #737f77; font-size: 13px; font-weight: 600;
+      transition: background .18s, color .18s;
+    }
+    .nav button:hover { background: #f6f8f5; color: var(--ink); }
+    .nav button.active { color: var(--green-dark); background: var(--green-soft); }
+    .nav svg { width: 17px; height: 17px; stroke-width: 1.8; }
+    .sidebar-bottom { margin-top: auto; }
+    .help-card { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: #fbfcfa; }
+    .help-card strong { display: block; margin-bottom: 6px; font-size: 12px; }
+    .help-card p { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .text-button { padding: 0; border: 0; background: transparent; color: var(--green); font-size: 11px; font-weight: 700; }
+    .profile { display: flex; align-items: center; gap: 10px; padding: 19px 8px 0; }
+    .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #f1dfd2; color: #78543e; font-size: 11px; font-weight: 800; }
+    .profile-name { font-size: 11px; font-weight: 700; }
+    .profile-caption { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .main { margin-left: 238px; min-height: 100vh; padding: 0 45px 52px; }
+    .topbar { height: 80px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb strong { color: var(--ink); font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-button { display: grid; place-items: center; width: 37px; height: 37px; border: 1px solid var(--line); border-radius: 10px; background: white; color: #68736d; }
+    .icon-button svg { width: 16px; height: 16px; }
+    .primary-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 38px; padding: 0 14px; border: 0; border-radius: 9px;
+      background: var(--green); color: #fff; font-size: 12px; font-weight: 700;
+      transition: background .18s, transform .18s;
+    }
+    .primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .primary-button svg { width: 15px; height: 15px; }
+    .ghost-button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 11px; font-weight: 650; }
+    .ghost-button:hover { border-color: #cbd4cd; background: #fafbf9; }
+    .content { max-width: 1180px; margin: 0 auto; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin: 34px 0 23px; }
+    .eyebrow { margin: 0 0 8px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: 1.35px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(25px, 3vw, 33px); letter-spacing: -1.3px; line-height: 1.15; }
+    .subheading { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .heading-actions { display: flex; gap: 8px; }
+    .hero {
+      position: relative; min-height: 231px; overflow: hidden; display: flex; align-items: flex-end;
+      padding: 27px 30px; border-radius: 17px; color: #fff;
+      background: linear-gradient(112deg, rgba(20, 42, 35, .89) 0%, rgba(39, 72, 58, .76) 44%, rgba(39, 72, 58, .18) 100%),
+        radial-gradient(ellipse at 80% 91%, #f0b27f 0%, #c57c58 13%, transparent 14%),
+        linear-gradient(160deg, transparent 0 46%, #b9c6ae 46.2% 61%, transparent 61.2%),
+        linear-gradient(25deg, #6e937a 0 39%, #e6c19b 39.2% 56%, #7c9a82 56.2% 68%, #d1ab83 68.2% 81%, #90aa91 81.2%);
+      box-shadow: var(--shadow);
+    }
+    .hero:before, .hero:after { content: ""; position: absolute; pointer-events: none; }
+    .hero:before { width: 440px; height: 240px; right: -70px; top: -111px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; transform: rotate(-20deg); box-shadow: 0 0 0 19px rgba(255,255,255,.035), 0 0 0 42px rgba(255,255,255,.035); }
+    .hero:after { width: 270px; height: 150px; right: 5%; bottom: -106px; border: 1px solid rgba(255,255,255,.28); border-radius: 50%; transform: rotate(22deg); }
+    .hero-copy { position: relative; z-index: 1; max-width: 650px; }
+    .hero-kicker { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 10px; padding: 6px 9px; border: 1px solid rgba(255,255,255,.23); border-radius: 30px; background: rgba(255,255,255,.12); font-size: 10px; font-weight: 650; backdrop-filter: blur(7px); }
+    .hero-kicker span { width: 6px; height: 6px; border-radius: 50%; background: #a6d2a8; }
+    .hero h2 { margin: 0; font-size: 30px; letter-spacing: -1px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 11px; color: rgba(255,255,255,.82); font-size: 11px; }
+    .hero-meta span { display: flex; align-items: center; gap: 6px; }
+    .hero-meta svg { width: 14px; height: 14px; }
+    .hero-side { position: absolute; right: 27px; top: 26px; z-index: 1; display: flex; align-items: center; gap: 7px; }
+    .avatar-stack { display: flex; padding-left: 7px; }
+    .avatar-stack .avatar { width: 29px; height: 29px; margin-left: -7px; border: 2px solid rgba(255,255,255,.85); font-size: 9px; }
+    .avatar-stack .avatar:nth-child(2) { background: #e3c3ae; color: #674733; }
+    .avatar-stack .avatar:nth-child(3) { background: #c8d6c9; color: #375544; }
+    .hero-side small { color: rgba(255,255,255,.9); font-size: 10px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-top: 18px; }
+    .stat-card { padding: 16px 17px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 10px; font-weight: 650; }
+    .stat-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--green-soft); color: var(--green); }
+    .stat-icon.orange { background: var(--orange-soft); color: #c66a42; }
+    .stat-icon.blue { background: #edf1f6; color: #6580a0; }
+    .stat-icon svg { width: 14px; height: 14px; }
+    .stat-value { margin-top: 10px; font-size: 21px; font-weight: 750; letter-spacing: -.6px; }
+    .stat-detail { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .stat-detail b { color: var(--green); font-weight: 700; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, .9fr); gap: 15px; margin-top: 17px; }
+    .panel { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 17px 18px 14px; }
+    .panel-title { margin: 0; font-size: 13px; font-weight: 750; letter-spacing: -.2px; }
+    .panel-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+    .panel-link { border: 0; background: transparent; color: var(--green); font-size: 10px; font-weight: 750; }
+    .day-strip { display: flex; gap: 7px; padding: 0 18px 15px; overflow-x: auto; }
+    .day-chip { min-width: 65px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; text-align: left; color: var(--muted); }
+    .day-chip span { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+    .day-chip strong { display: block; margin-top: 4px; color: var(--ink); font-size: 14px; }
+    .day-chip.active { border-color: var(--green); background: var(--green); color: rgba(255,255,255,.75); }
+    .day-chip.active strong { color: #fff; }
+    .timeline { padding: 0 19px 8px; }
+    .timeline-item { display: grid; grid-template-columns: 48px 15px minmax(0,1fr) 61px; gap: 10px; align-items: start; min-height: 68px; }
+    .timeline-time { padding-top: 4px; color: #87928b; font-size: 10px; font-weight: 650; }
+    .timeline-track { position: relative; display: flex; justify-content: center; min-height: 62px; }
+    .timeline-track:after { content: ""; position: absolute; top: 16px; bottom: -1px; width: 1px; background: #e7ebe7; }
+    .timeline-item:last-child .timeline-track:after { display: none; }
+    .timeline-dot { position: relative; z-index: 1; width: 9px; height: 9px; margin-top: 5px; border: 2px solid #fff; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 1px #adc0b3; }
+    .timeline-dot.food { background: var(--orange); box-shadow: 0 0 0 1px #ecc2ad; }
+    .timeline-dot.stay { background: var(--blue); box-shadow: 0 0 0 1px #bdc9d7; }
+    .timeline-info { padding: 1px 0 13px; }
+    .timeline-info strong { display: block; font-size: 11px; font-weight: 700; }
+    .timeline-info small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .timeline-cost { padding-top: 2px; text-align: right; color: #66726a; font-size: 10px; font-weight: 650; }
+    .empty-state { padding: 10px 0 19px; color: var(--muted); font-size: 11px; }
+    .budget-panel { padding-bottom: 17px; }
+    .budget-summary { display: flex; align-items: baseline; gap: 7px; padding: 2px 18px 0; }
+    .budget-summary strong { font-size: 25px; letter-spacing: -.7px; }
+    .budget-summary span { color: var(--muted); font-size: 10px; }
+    .progress-track { height: 7px; margin: 13px 18px 8px; border-radius: 8px; background: #edf0ec; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: inherit; background: var(--green); transition: width .25s; }
+    .budget-scale { display: flex; justify-content: space-between; padding: 0 18px; color: var(--muted); font-size: 9px; }
+    .budget-categories { display: grid; gap: 12px; margin: 19px 18px 0; }
+    .budget-row { display: grid; grid-template-columns: 25px 1fr auto; gap: 9px; align-items: center; }
+    .category-icon { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; background: #f5f6f3; font-size: 12px; }
+    .category-name { font-size: 10px; font-weight: 650; }
+    .category-amount { color: #59655d; font-size: 10px; font-weight: 700; }
+    .budget-tip { margin: 17px 18px 0; padding: 11px 12px; border-radius: 9px; background: #f5f8f4; color: #66756b; font-size: 10px; line-height: 1.5; }
+    .below-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+    .list-preview { padding: 0 18px 15px; }
+    .packing-progress { color: var(--muted); font-size: 9px; }
+    .packing-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; }
+    .check { appearance: none; width: 15px; height: 15px; flex: 0 0 15px; margin: 0; border: 1px solid #cbd4cd; border-radius: 5px; background: #fff; cursor: pointer; }
+    .check:checked { border-color: var(--green); background: var(--green); }
+    .check:checked:after { content: "✓"; display: block; color: white; font-size: 10px; line-height: 13px; text-align: center; }
+    .packing-name { flex: 1; color: #536057; font-size: 10px; }
+    .packing-name.done { color: #9ba59d; text-decoration: line-through; }
+    .packing-category { color: #9aa49d; font-size: 9px; }
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+    .view-intro { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 36px 0 22px; }
+    .view-intro h1 { font-size: 29px; }
+    .itinerary-toolbar { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    .select-control { height: 34px; padding: 0 29px 0 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 10px; }
+    .itinerary-list { padding: 9px 18px 18px; }
+    .itinerary-day { padding: 15px 0 4px; }
+    .itinerary-day + .itinerary-day { border-top: 1px solid #f0f1ee; }
+    .itinerary-day-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; }
+    .itinerary-day-head strong { font-size: 12px; }
+    .itinerary-day-head span { color: var(--muted); font-size: 10px; }
+    .activity-row { display: grid; grid-template-columns: 55px 32px minmax(0,1fr) auto 28px; gap: 10px; align-items: center; padding: 10px 9px; border-radius: 10px; }
+    .activity-row:hover { background: #f8f9f7; }
+    .activity-time { color: var(--muted); font-size: 10px; font-weight: 650; }
+    .activity-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--green-soft); font-size: 14px; }
+    .activity-mark.food { background: var(--orange-soft); }
+    .activity-mark.stay { background: #edf1f6; }
+    .activity-main strong { display: block; font-size: 11px; }
+    .activity-main small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .activity-price { color: #59655d; font-size: 10px; font-weight: 700; }
+    .delete-button { border: 0; background: transparent; color: #9ca69f; font-size: 17px; }
+    .delete-button:hover { color: #c45b49; }
+    .budget-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(245px, .75fr); gap: 15px; align-items: start; }
+    .budget-large { padding: 21px; }
+    .budget-large h2 { margin: 0; font-size: 14px; }
+    .budget-large .budget-summary { padding: 14px 0 0; }
+    .budget-large .budget-summary strong { font-size: 30px; }
+    .budget-large .progress-track { margin: 14px 0 8px; }
+    .budget-large .budget-scale { padding: 0; }
+    .expense-list { margin-top: 24px; }
+    .expense-head, .expense-item { display: grid; grid-template-columns: minmax(0,1fr) 100px 78px; gap: 10px; align-items: center; }
+    .expense-head { padding: 0 0 10px; border-bottom: 1px solid var(--line); color: #99a39c; font-size: 9px; font-weight: 750; letter-spacing: .6px; text-transform: uppercase; }
+    .expense-item { min-height: 48px; border-bottom: 1px solid #f1f2ef; font-size: 10px; }
+    .expense-item:last-child { border: 0; }
+    .expense-title { font-weight: 650; }
+    .expense-title small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; font-weight: 400; }
+    .expense-category { color: var(--muted); }
+    .expense-price { text-align: right; font-weight: 700; }
+    .budget-edit { display: flex; gap: 7px; margin-top: 16px; }
+    .budget-edit input { width: 125px; height: 34px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; font-size: 11px; }
+    .packing-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(230px, .75fr); gap: 15px; align-items: start; }
+    .packing-group { padding: 17px 19px; }
+    .packing-group + .packing-group { border-top: 1px solid #f0f1ee; }
+    .packing-group h3 { display: flex; justify-content: space-between; margin: 0 0 9px; font-size: 11px; }
+    .packing-group h3 span { color: var(--muted); font-size: 9px; font-weight: 500; }
+    .packing-entry { display: flex; align-items: center; gap: 9px; min-height: 34px; }
+    .packing-entry .packing-name { font-size: 11px; }
+    .packing-delete { opacity: 0; margin-left: auto; border: 0; background: transparent; color: #a4ada6; }
+    .packing-entry:hover .packing-delete, .packing-delete:focus-visible { opacity: 1; }
+    .add-packing-form { display: flex; gap: 7px; padding: 13px 18px 17px; border-top: 1px solid var(--line); }
+    .add-packing-form input { min-width: 0; flex: 1; height: 35px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 11px; }
+    .packing-side { padding: 19px; }
+    .packing-side h2 { margin: 0 0 7px; font-size: 13px; }
+    .packing-side p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .packing-big-progress { margin: 16px 0 7px; font-size: 23px; font-weight: 750; letter-spacing: -.6px; }
+    .tips-list { display: grid; gap: 12px; margin-top: 22px; }
+    .tip-row { display: flex; gap: 9px; color: #657168; font-size: 10px; line-height: 1.5; }
+    .tip-row span { color: var(--green); }
+    .notice { position: fixed; right: 22px; bottom: 22px; z-index: 10; max-width: min(360px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 10px; background: #203d31; color: #fff; box-shadow: var(--shadow); font-size: 12px; opacity: 0; transform: translateY(12px); transition: .2s; pointer-events: none; }
+    .notice.show { opacity: 1; transform: translateY(0); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: none; place-items: center; padding: 16px; background: rgba(18, 31, 25, .38); }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(480px, 100%); max-height: min(90vh, 700px); overflow: auto; padding: 22px; border-radius: 15px; background: #fff; box-shadow: 0 24px 70px rgba(15, 30, 22, .2); }
+    .modal-head { display: flex; justify-content: space-between; align-items: start; margin-bottom: 18px; }
+    .modal-head h2 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
+    .modal-head p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .close-modal { width: 29px; height: 29px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--muted); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #68736c; font-size: 10px; font-weight: 700; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 37px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 11px; }
+    .field textarea { min-height: 65px; resize: vertical; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 19px; }
+    .mobile-menu { display: none; }
+    @media (max-width: 1100px) {
+      .main { padding-right: 27px; padding-left: 27px; }
+      .sidebar { width: 215px; }
+      .main { margin-left: 215px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 800px) {
+      .sidebar { width: 62px; padding: 20px 8px; }
+      .brand { justify-content: center; padding: 0; margin-bottom: 32px; }
+      .brand-name, .side-label, .nav-label, .help-card, .profile-copy { display: none; }
+      .nav button { justify-content: center; padding: 12px 0; }
+      .nav svg { width: 19px; height: 19px; }
+      .profile { justify-content: center; padding: 16px 0 0; }
+      .main { margin-left: 62px; }
+      .dashboard-grid, .budget-layout, .packing-layout { grid-template-columns: 1fr; }
+      .below-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .main { padding: 0 15px 35px; }
+      .topbar { height: 64px; }
+      .crumb { font-size: 10px; }
+      .primary-button { min-height: 35px; padding: 0 10px; font-size: 10px; }
+      .icon-button { width: 34px; height: 34px; }
+      .page-heading, .view-intro { align-items: flex-start; flex-direction: column; margin: 26px 0 17px; }
+      .heading-actions { width: 100%; }
+      .hero { min-height: 205px; padding: 20px; }
+      .hero h2 { font-size: 25px; }
+      .hero-side { top: 16px; right: 16px; }
+      .hero-side small { display: none; }
+      .hero-meta { gap: 9px 13px; }
+      .stats-grid { gap: 9px; margin-top: 11px; }
+      .stat-card { padding: 13px; }
+      .stat-value { font-size: 19px; }
+      .timeline-item { grid-template-columns: 41px 13px minmax(0,1fr) 48px; gap: 7px; }
+      .activity-row { grid-template-columns: 42px 29px minmax(0,1fr) auto 21px; gap: 6px; padding-right: 4px; padding-left: 4px; }
+      .activity-time, .activity-price { font-size: 9px; }
+      .activity-mark { width: 27px; height: 27px; }
+      .itinerary-toolbar { padding-right: 12px; padding-left: 12px; }
+      .itinerary-list { padding-right: 11px; padding-left: 11px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .expense-head, .expense-item { grid-template-columns: minmax(0,1fr) 70px 62px; gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 9.2 6l3.1 6.3 2-3.6L21 17.5H3Z"/><path d="m7.1 17.5 3.5-4.2 2.5 2.4 1.4-1.7 3.1 3.5"/></svg>
+        </span>
+        <span class="brand-name">wayfarer</span>
+      </div>
+      <p class="side-label">Workspace</p>
+      <nav class="nav">
+        <button class="active" data-view="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="nav-label">Overview</span>
+        </button>
+        <button data-view="itinerary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3m-3 3h6"/></svg><span class="nav-label">Itinerary</span>
+        </button>
+        <button data-view="budget">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 15h3m7 0h.01M7 3h10"/></svg><span class="nav-label">Budget</span>
+        </button>
+        <button data-view="packing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="14" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M9 11v6m6-6v6"/></svg><span class="nav-label">Packing list</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <strong>Made for the journey</strong>
+          <p>Your plans are saved on this device. Export a copy anytime.</p>
+          <button class="text-button" id="sidebarExport">Export trip →</button>
+        </div>
+        <div class="profile">
+          <span class="avatar">JD</span>
+          <span class="profile-copy"><span class="profile-name">Jamie Davis</span><span class="profile-caption">Trip organizer</span></span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">My trips <span aria-hidden="true"> / </span> <strong id="topDestination">Portugal, 2027</strong></div>
+        <div class="top-actions">
+          <button class="icon-button" id="exportButton" aria-label="Export trip data" title="Export trip data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg>
+          </button>
+          <button class="primary-button" id="addActivityTop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Add activity</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="page-view active" id="view-overview">
+          <div class="page-heading">
+            <div><p class="eyebrow">Your next adventure</p><h1>Trip overview</h1><p class="subheading">A little planning goes a long way.</p></div>
+            <div class="heading-actions"><button class="ghost-button" id="editTripButton">Edit trip details</button></div>
+          </div>
+          <section class="hero" aria-label="Trip details">
+            <div class="hero-side"><div class="avatar-stack" aria-label="3 travelers"><span class="avatar">JD</span><span class="avatar">MK</span><span class="avatar">AL</span></div><small id="travelerCount">3 travelers</small></div>
+            <div class="hero-copy">
+              <span class="hero-kicker"><span></span> Your upcoming trip</span>
+              <h2 id="heroDestination">Lisbon, Portugal</h2>
+              <div class="hero-meta">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4m9-4v4m-13 3h17"/></svg><span id="tripDates">May 12 – 17, 2027</span></span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="tripNights">6 days · 5 nights</span></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="stats-grid" aria-label="Trip summary">
+            <article class="stat-card"><div class="stat-top">Trip duration <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4m9-4v4M3.5 10h17"/></svg></span></div><div class="stat-value" id="durationStat">6 days</div><div class="stat-detail" id="durationDetail">5 nights away</div></article>
+            <article class="stat-card"><div class="stat-top">Planned activities <span class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m4 15 5-5 4 4 7-8"/><path d="M14 6h6v6"/></svg></span></div><div class="stat-value" id="activityStat">8</div><div class="stat-detail">Across <b id="daysStat">6 days</b></div></article>
+            <article class="stat-card"><div class="stat-top">Budget planned <span class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 15h3m7 0h.01"/></svg></span></div><div class="stat-value" id="budgetStat">$0</div><div class="stat-detail"><b id="budgetPercent">0%</b> of trip budget</div></article>
+            <article class="stat-card"><div class="stat-top">Packing ready <span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 12 4 4L19 6"/><path d="M21 12a9 9 0 1 1-5.2-8.2"/></svg></span></div><div class="stat-value" id="packingStat">0%</div><div class="stat-detail" id="packingDetail">0 of 0 items packed</div></article>
+          </section>
+
+          <section class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-head"><div><h2 class="panel-title">Your itinerary</h2><p class="panel-subtitle" id="selectedDayLabel">A look at your first day</p></div><button class="panel-link" data-go="itinerary">View full itinerary →</button></div>
+              <div class="day-strip" id="overviewDays"></div>
+              <div class="timeline" id="overviewTimeline"></div>
+            </article>
+            <article class="panel budget-panel">
+              <div class="panel-head"><div><h2 class="panel-title">Trip budget</h2><p class="panel-subtitle">A quick look at your spending plan</p></div><button class="panel-link" data-go="budget">Details →</button></div>
+              <div class="budget-summary"><strong id="overviewBudgetSpent">$0</strong><span>of <span id="overviewBudgetTotal">$0</span></span></div>
+              <div class="progress-track"><div class="progress-fill" id="overviewBudgetBar"></div></div>
+              <div class="budget-scale"><span id="overviewBudgetLeft">$0 left</span><span id="overviewBudgetPct">0% planned</span></div>
+              <div class="budget-categories" id="overviewCategories"></div>
+              <div class="budget-tip" id="budgetTip">Add activities and estimated costs to start planning your trip budget.</div>
+            </article>
+          </section>
+
+          <section class="below-grid">
+            <article class="panel">
+              <div class="panel-head"><div><h2 class="panel-title">Packing list</h2><p class="panel-subtitle">Don't forget the little things</p></div><span class="packing-progress" id="packingPreviewProgress">0 / 0 packed</span></div>
+              <div class="list-preview" id="packingPreview"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><h2 class="panel-title">Trip notes</h2><p class="panel-subtitle">Keep the useful details close</p></div><button class="panel-link" id="editNotesButton">Edit notes</button></div>
+              <div class="list-preview" id="notesPreview" style="color:#637067;font-size:10px;line-height:1.7;"></div>
+            </article>
+          </section>
+        </section>
+
+        <section class="page-view" id="view-itinerary">
+          <div class="view-intro"><div><p class="eyebrow">Make room for wonder</p><h1>Itinerary</h1><p class="subheading">Everything you've planned, day by day.</p></div><button class="primary-button" id="addActivityPage">＋ Add activity</button></div>
+          <article class="panel">
+            <div class="itinerary-toolbar"><span style="font-size:11px;font-weight:700;margin-right:auto;">All trip days</span><select class="select-control" id="categoryFilter" aria-label="Filter activities by category"><option value="all">All categories</option><option value="sightseeing">Sightseeing</option><option value="food">Food & drink</option><option value="stay">Stay</option><option value="transport">Transport</option><option value="other">Other</option></select></div>
+            <div class="itinerary-list" id="fullItinerary"></div>
+          </article>
+        </section>
+
+        <section class="page-view" id="view-budget">
+          <div class="view-intro"><div><p class="eyebrow">Spend with intention</p><h1>Trip budget</h1><p class="subheading">Keep your costs in view while you plan.</p></div><button class="primary-button" id="addExpenseButton">＋ Add expense</button></div>
+          <div class="budget-layout">
+            <article class="panel budget-large">
+              <h2>Budget overview</h2>
+              <div class="budget-summary"><strong id="budgetPageSpent">$0</strong><span>planned of <span id="budgetPageTotal">$0</span></span></div>
+              <div class="progress-track"><div class="progress-fill" id="budgetPageBar"></div></div>
+              <div class="budget-scale"><span id="budgetPageRemaining">$0 remaining</span><span id="budgetPagePercent">0% planned</span></div>
+              <div class="budget-edit"><input id="budgetInput" type="number" min="0" step="50" aria-label="Trip budget limit"><button class="ghost-button" id="saveBudgetButton">Update budget</button></div>
+              <div class="expense-list"><div class="expense-head"><span>Expense</span><span>Category</span><span style="text-align:right">Estimate</span></div><div id="expenseRows"></div></div>
+            </article>
+            <article class="panel budget-large"><h2>Spending by category</h2><p class="panel-subtitle" style="margin-top:6px;">Based on your activity estimates</p><div class="budget-categories" id="budgetCategories" style="margin:21px 0 0;"></div><div class="budget-tip" id="budgetPageTip" style="margin:20px 0 0;"></div></article>
+          </div>
+        </section>
+
+        <section class="page-view" id="view-packing">
+          <div class="view-intro"><div><p class="eyebrow">Pack light, go far</p><h1>Packing list</h1><p class="subheading">A little checklist, a lot less last-minute stress.</p></div></div>
+          <div class="packing-layout">
+            <article class="panel"><div id="packingGroups"></div><form class="add-packing-form" id="addPackingForm"><input id="newPackingItem" type="text" placeholder="Add an item to your list…" maxlength="80" required aria-label="New packing list item"><select class="select-control" id="newPackingCategory" aria-label="Packing item category"><option>Essentials</option><option>Clothing</option><option>Toiletries</option><option>Other</option></select><button class="primary-button" type="submit">Add</button></form></article>
+            <aside class="panel packing-side"><h2>Ready when you are</h2><p>Check things off as you pack. Your list is saved automatically on this device.</p><div class="packing-big-progress" id="packingBigProgress">0%</div><div class="progress-track" style="margin:0"><div class="progress-fill" id="packingBigBar"></div></div><p id="packingBigCaption" style="margin-top:8px"></p><div class="tips-list"><div class="tip-row"><span>✦</span><span>Keep travel documents together and easy to reach.</span></div><div class="tip-row"><span>✦</span><span>Pack a light layer for cool evenings and changing weather.</span></div><div class="tip-row"><span>✦</span><span>Leave a little room for something you find along the way.</span></div></div></aside>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="activityModal" role="dialog" aria-modal="true" aria-labelledby="activityModalTitle">
+    <form class="modal" id="activityForm">
+      <div class="modal-head"><div><h2 id="activityModalTitle">Add to your itinerary</h2><p>Save a place, a meal, or anything you don't want to miss.</p></div><button class="close-modal" type="button" data-close aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <div class="field full"><label for="activityTitle">Activity name</label><input id="activityTitle" name="title" required maxlength="90" placeholder="e.g. Explore Alfama"></div>
+        <div class="field"><label for="activityCategory">Category</label><select id="activityCategory" name="category"><option value="sightseeing">Sightseeing</option><option value="food">Food & drink</option><option value="stay">Stay</option><option value="transport">Transport</option><option value="other">Other</option></select></div>
+        <div class="field"><label for="activityDate">Date</label><select id="activityDate" name="date" required></select></div>
+        <div class="field"><label for="activityTime">Time</label><input id="activityTime" name="time" type="time" value="10:00"></div>
+        <div class="field"><label for="activityCost">Estimated cost ($)</label><input id="activityCost" name="cost" type="number" min="0" step="0.01" placeholder="0"></div>
+        <div class="field full"><label for="activityPlace">Place / address</label><input id="activityPlace" name="place" maxlength="100" placeholder="Add a location (optional)"></div>
+        <div class="field full"><label for="activityNotes">Notes</label><textarea id="activityNotes" name="notes" maxlength="300" placeholder="Reservation details, reminders…"></textarea></div>
+      </div>
+      <div class="modal-actions"><button class="ghost-button" type="button" data-close>Cancel</button><button class="primary-button" type="submit">Save activity</button></div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop" id="tripModal" role="dialog" aria-modal="true" aria-labelledby="tripModalTitle">
+    <form class="modal" id="tripForm">
+      <div class="modal-head"><div><h2 id="tripModalTitle">Trip details</h2><p>Make this trip yours.</p></div><button class="close-modal" type="button" data-close aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <div class="field full"><label for="destinationInput">Destination</label><input id="destinationInput" name="destination" required maxlength="80"></div>
+        <div class="field"><label for="startDateInput">Start date</label><input id="startDateInput" name="start" type="date" required></div>
+        <div class="field"><label for="endDateInput">End date</label><input id="endDateInput" name="end" type="date" required></div>
+        <div class="field"><label for="travelersInput">Travelers</label><input id="travelersInput" name="travelers" type="number" min="1" max="20" required></div>
+        <div class="field"><label for="currencyInput">Currency display</label><select id="currencyInput" name="currency"><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="INR">INR (₹)</option><option value="JPY">JPY (¥)</option><option value="CAD">CAD (CA$)</option><option value="AUD">AUD (A$)</option></select></div>
+        <div class="field full"><label for="notesInput">Trip notes</label><textarea id="notesInput" name="notes" maxlength="500" placeholder="Flight numbers, accommodation details, useful reminders…"></textarea></div>
+      </div>
+      <div class="modal-actions"><button class="ghost-button" type="button" data-close>Cancel</button><button class="primary-button" type="submit">Save details</button></div>
+    </form>
+  </div>
+  <div class="notice" id="notice" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "wayfarer-trip-planner-v1";
+      const defaultTrip = {
+        destination: "Lisbon, Portugal",
+        start: "2027-05-12",
+        end: "2027-05-17",
+        travelers: 3,
+        currency: "USD",
+        budget: 2400,
+        notes: "Stay: Casa do Mercado, Rua da Madalena 105.\nFlight home: TAP Air Portugal, departs 16:40.\nRemember to validate your transit card before boarding.",
+        activities: [
+          { id: "a1", title: "Coffee & pastel de nata", category: "food", date: "2027-05-12", time: "09:00", place: "Manteigaria, Chiado", cost: 24, notes: "" },
+          { id: "a2", title: "Wander through Alfama", category: "sightseeing", date: "2027-05-12", time: "10:30", place: "Alfama district", cost: 0, notes: "Take your time in the small streets." },
+          { id: "a3", title: "Lunch at Time Out Market", category: "food", date: "2027-05-12", time: "13:00", place: "Mercado da Ribeira", cost: 48, notes: "" },
+          { id: "a4", title: "Sunset at Miradouro da Graça", category: "sightseeing", date: "2027-05-12", time: "18:30", place: "Graça", cost: 0, notes: "" },
+          { id: "a5", title: "Tram 28 & city viewpoints", category: "transport", date: "2027-05-13", time: "09:30", place: "Praça Martim Moniz", cost: 18, notes: "" },
+          { id: "a6", title: "Jerónimos Monastery", category: "sightseeing", date: "2027-05-13", time: "13:00", place: "Belém", cost: 36, notes: "Book tickets ahead." },
+          { id: "a7", title: "Dinner at Taberna da Rua das Flores", category: "food", date: "2027-05-13", time: "19:30", place: "Chiado", cost: 105, notes: "Reservation at 7:30 pm." },
+          { id: "a8", title: "Day trip to Sintra", category: "sightseeing", date: "2027-05-14", time: "08:00", place: "Rossio station", cost: 120, notes: "Train tickets + palace entry." }
+        ],
+        packing: [
+          { id: "p1", name: "Passport & travel documents", category: "Essentials", done: true },
+          { id: "p2", name: "Wallet, cards & some cash", category: "Essentials", done: true },
+          { id: "p3", name: "Phone charger & adapter", category: "Essentials", done: false },
+          { id: "p4", name: "Comfortable walking shoes", category: "Clothing", done: true },
+          { id: "p5", name: "Light jacket for evenings", category: "Clothing", done: false },
+          { id: "p6", name: "Sunglasses & sunscreen", category: "Toiletries", done: false },
+          { id: "p7", name: "Daily medication", category: "Toiletries", done: false },
+          { id: "p8", name: "Reusable water bottle", category: "Other", done: false }
+        ]
+      };
+      const categoryMeta = {
+        sightseeing: { label: "Sightseeing", icon: "◎", css: "" },
+        food: { label: "Food & drink", icon: "☕", css: "food" },
+        stay: { label: "Stay", icon: "⌂", css: "stay" },
+        transport: { label: "Transport", icon: "↗", css: "" },
+        other: { label: "Other", icon: "✦", css: "" }
+      };
+      const moneyFormatters = {};
+      let state;
+      let selectedDay = 0;
+      let noticeTimer;
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return structuredCopy(defaultTrip);
+          const parsed = JSON.parse(saved);
+          if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.activities) || !Array.isArray(parsed.packing)) throw new Error("Saved trip data has an invalid format.");
+          return { ...structuredCopy(defaultTrip), ...parsed };
+        } catch (error) {
+          console.error("Could not load saved trip data.", error);
+          return structuredCopy(defaultTrip);
+        }
+      }
+      function structuredCopy(value) { return JSON.parse(JSON.stringify(value)); }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch (error) { console.error("Could not save trip data.", error); showNotice("Your changes could not be saved on this device."); }
+      }
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      }
+      function dateFromISO(value) {
+        const parts = value.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2], 12);
+      }
+      function isoDate(date) {
+        return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+      }
+      function getTripDates() {
+        const start = dateFromISO(state.start);
+        const end = dateFromISO(state.end);
+        const count = Math.round((end - start) / 86400000) + 1;
+        if (!Number.isFinite(count) || count < 1 || count > 90) return [];
+        return Array.from({ length: count }, (_, index) => {
+          const date = new Date(start);
+          date.setDate(start.getDate() + index);
+          return isoDate(date);
+        });
+      }
+      function formatMoney(amount) {
+        const currency = state.currency || "USD";
+        try {
+          if (!moneyFormatters[currency]) moneyFormatters[currency] = new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 0 });
+          return moneyFormatters[currency].format(Number(amount) || 0);
+        } catch (error) {
+          return `${currency} ${(Number(amount) || 0).toFixed(0)}`;
+        }
+      }
+      function formatDate(value, options) {
+        return dateFromISO(value).toLocaleDateString(undefined, options);
+      }
+      function totalSpent() {
+        return state.activities.reduce((total, item) => total + Math.max(0, Number(item.cost) || 0), 0);
+      }
+      function sortedActivities(date) {
+        return state.activities.filter(item => !date || item.date === date).slice().sort((a, b) => a.time.localeCompare(b.time));
+      }
+      function activityIcon(category) { return (categoryMeta[category] || categoryMeta.other).icon; }
+      function setNotice(message) {
+        const notice = document.getElementById("notice");
+        notice.textContent = message;
+        notice.classList.add("show");
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => notice.classList.remove("show"), 2700);
+      }
+      function showNotice(message) { setNotice(message); }
+      function daysBetween() {
+        const dates = getTripDates();
+        return { dates, days: dates.length, nights: Math.max(0, dates.length - 1) };
+      }
+      function renderTripInfo() {
+        const { dates, days, nights } = daysBetween();
+        const start = state.start;
+        const end = state.end;
+        const startShort = formatDate(start, { month: "short", day: "numeric" });
+        const endShort = formatDate(end, { month: "short", day: "numeric", year: "numeric" });
+        document.getElementById("heroDestination").textContent = state.destination;
+        document.getElementById("tripDates").textContent = `${startShort} – ${endShort}`;
+        document.getElementById("tripNights").textContent = `${days} days · ${nights} nights`;
+        document.getElementById("durationStat").textContent = `${days} days`;
+        document.getElementById("durationDetail").textContent = `${nights} nights away`;
+        document.getElementById("daysStat").textContent = `${days} days`;
+        document.getElementById("travelerCount").textContent = `${state.travelers} traveler${state.travelers === 1 ? "" : "s"}`;
+        document.getElementById("topDestination").textContent = `${state.destination.split(",").pop().trim()}, ${new Date().getFullYear() === dateFromISO(start).getFullYear() ? "this year" : dateFromISO(start).getFullYear()}`;
+        return dates;
+      }
+      function renderBudget() {
+        const spent = totalSpent();
+        const budget = Math.max(0, Number(state.budget) || 0);
+        const percent = budget ? Math.round(spent / budget * 100) : (spent ? 100 : 0);
+        const fill = `${Math.min(percent, 100)}%`;
+        document.getElementById("budgetStat").textContent = formatMoney(spent);
+        document.getElementById("budgetPercent").textContent = `${percent}%`;
+        document.getElementById("overviewBudgetSpent").textContent = formatMoney(spent);
+        document.getElementById("overviewBudgetTotal").textContent = formatMoney(budget);
+        document.getElementById("overviewBudgetBar").style.width = fill;
+        document.getElementById("overviewBudgetLeft").textContent = `${formatMoney(Math.max(0, budget - spent))} left`;
+        document.getElementById("overviewBudgetPct").textContent = `${percent}% planned`;
+        document.getElementById("budgetPageSpent").textContent = formatMoney(spent);
+        document.getElementById("budgetPageTotal").textContent = formatMoney(budget);
+        document.getElementById("budgetPageBar").style.width = fill;
+        document.getElementById("budgetPageRemaining").textContent = `${formatMoney(Math.max(0, budget - spent))} remaining`;
+        document.getElementById("budgetPagePercent").textContent = `${percent}% planned`;
+        document.getElementById("budgetInput").value = budget;
+        const categories = Object.keys(categoryMeta).map(key => [key, state.activities.filter(item => item.category === key).reduce((sum, item) => sum + Math.max(0, Number(item.cost) || 0), 0)]).filter(([, amount]) => amount > 0);
+        const categoryMarkup = categories.length ? categories.map(([key, amount]) => `<div class="budget-row"><span class="category-icon">${activityIcon(key)}</span><span class="category-name">${categoryMeta[key].label}</span><span class="category-amount">${formatMoney(amount)}</span></div>`).join("") : `<div class="empty-state">Add estimated costs to see spending by category.</div>`;
+        document.getElementById("overviewCategories").innerHTML = categoryMarkup;
+        document.getElementById("budgetCategories").innerHTML = categoryMarkup;
+        const tip = spent > budget && budget > 0 ? `You're ${formatMoney(spent - budget)} over your trip budget. Adjust your estimates or budget to stay on track.` : budget > 0 ? `${formatMoney(Math.max(0, budget - spent))} left to plan. Add lodging, meals, and transport estimates as you go.` : "Set a trip budget to keep an eye on your spending.";
+        document.getElementById("budgetTip").textContent = tip;
+        document.getElementById("budgetPageTip").textContent = tip;
+        const expenses = state.activities.filter(item => Number(item.cost) > 0).slice().sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+        document.getElementById("expenseRows").innerHTML = expenses.length ? expenses.map(item => `<div class="expense-item"><span class="expense-title">${escapeHTML(item.title)}<small>${formatDate(item.date, { month: "short", day: "numeric" })}</small></span><span class="expense-category">${categoryMeta[item.category]?.label || "Other"}</span><span class="expense-price">${formatMoney(item.cost)}</span></div>`).join("") : `<div class="empty-state">No estimated expenses yet. Add an activity with a cost to see it here.</div>`;
+      }
+      function renderPacking() {
+        const packed = state.packing.filter(item => item.done).length;
+        const total = state.packing.length;
+        const percent = total ? Math.round(packed / total * 100) : 0;
+        document.getElementById("packingStat").textContent = `${percent}%`;
+        document.getElementById("packingDetail").textContent = `${packed} of ${total} items packed`;
+        document.getElementById("packingPreviewProgress").textContent = `${packed} / ${total} packed`;
+        document.getElementById("packingBigProgress").textContent = `${percent}%`;
+        document.getElementById("packingBigBar").style.width = `${percent}%`;
+        document.getElementById("packingBigCaption").textContent = `${packed} of ${total} items packed`;
+        const preview = state.packing.slice(0, 5);
+        document.getElementById("packingPreview").innerHTML = preview.length ? preview.map(item => `<label class="packing-row"><input class="check packing-toggle" type="checkbox" data-id="${escapeHTML(item.id)}" ${item.done ? "checked" : ""}><span class="packing-name ${item.done ? "done" : ""}">${escapeHTML(item.name)}</span><span class="packing-category">${escapeHTML(item.category)}</span></label>`).join("") : `<div class="empty-state">Your packing list is empty. Add items from the packing list page.</div>`;
+        const categories = ["Essentials", "Clothing", "Toiletries", "Other"];
+        document.getElementById("packingGroups").innerHTML = categories.map(category => {
+          const items = state.packing.filter(item => item.category === category);
+          return `<section class="packing-group"><h3>${category}<span>${items.filter(item => item.done).length}/${items.length} packed</span></h3>${items.length ? items.map(item => `<div class="packing-entry"><input class="check packing-toggle" type="checkbox" data-id="${escapeHTML(item.id)}" ${item.done ? "checked" : ""} aria-label="Mark ${escapeHTML(item.name)} packed"><span class="packing-name ${item.done ? "done" : ""}">${escapeHTML(item.name)}</span><button class="packing-delete" type="button" data-remove-packing="${escapeHTML(item.id)}" aria-label="Remove ${escapeHTML(item.name)}">×</button></div>`).join("") : `<div class="empty-state">Nothing here yet.</div>`}</section>`;
+        }).join("");
+      }
+      function renderOverviewDays(dates) {
+        if (selectedDay >= dates.length) selectedDay = Math.max(0, dates.length - 1);
+        const strip = document.getElementById("overviewDays");
+        strip.innerHTML = dates.map((date, index) => `<button class="day-chip ${index === selectedDay ? "active" : ""}" data-day="${index}" aria-pressed="${index === selectedDay}"><span>${formatDate(date, { weekday: "short" })}</span><strong>${dateFromISO(date).getDate()}</strong></button>`).join("");
+        const date = dates[selectedDay];
+        document.getElementById("selectedDayLabel").textContent = date ? `A look at ${formatDate(date, { weekday: "long", month: "short", day: "numeric" })}` : "Add trip dates to plan your days";
+        const items = sortedActivities(date);
+        document.getElementById("overviewTimeline").innerHTML = items.length ? items.map(item => `<div class="timeline-item"><div class="timeline-time">${escapeHTML(item.time || "Anytime")}</div><div class="timeline-track"><span class="timeline-dot ${categoryMeta[item.category]?.css || ""}"></span></div><div class="timeline-info"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.place || categoryMeta[item.category]?.label || "Add a place")}</small></div><div class="timeline-cost">${Number(item.cost) > 0 ? formatMoney(item.cost) : "Free"}</div></div>`).join("") : `<div class="empty-state">Nothing planned for this day yet. Add an activity to get started.</div>`;
+      }
+      function renderFullItinerary() {
+        const filter = document.getElementById("categoryFilter").value;
+        const dates = getTripDates();
+        const html = dates.map((date, index) => {
+          const items = sortedActivities(date).filter(item => filter === "all" || item.category === filter);
+          if (!items.length) return "";
+          const dayTitle = index === 0 ? "Day 1 · Arrival" : `Day ${index + 1}`;
+          return `<section class="itinerary-day"><div class="itinerary-day-head"><strong>${dayTitle}</strong><span>${formatDate(date, { weekday: "long", month: "short", day: "numeric" })}</span></div>${items.map(item => `<div class="activity-row"><span class="activity-time">${escapeHTML(item.time || "Anytime")}</span><span class="activity-mark ${categoryMeta[item.category]?.css || ""}">${activityIcon(item.category)}</span><span class="activity-main"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.place || categoryMeta[item.category]?.label || "Add a place")}${item.notes ? ` · ${escapeHTML(item.notes)}` : ""}</small></span><span class="activity-price">${Number(item.cost) > 0 ? formatMoney(item.cost) : "Free"}</span><button class="delete-button" type="button" data-remove-activity="${escapeHTML(item.id)}" aria-label="Remove ${escapeHTML(item.title)}">×</button></div>`).join("")}</section>`;
+        }).join("");
+        document.getElementById("fullItinerary").innerHTML = html || `<div class="empty-state" style="padding:25px 4px;">No activities match this filter. Add something to your itinerary to get started.</div>`;
+        document.getElementById("activityStat").textContent = state.activities.length;
+      }
+      function renderNotes() {
+        const lines = (state.notes || "").split("\n").filter(line => line.trim());
+        document.getElementById("notesPreview").innerHTML = lines.length ? lines.map(line => `<div>• ${escapeHTML(line)}</div>`).join("") : "No notes yet. Add flight, lodging, or reservation details.";
+      }
+      function renderAll() {
+        const dates = renderTripInfo();
+        renderBudget();
+        renderPacking();
+        renderOverviewDays(dates);
+        renderFullItinerary();
+        renderNotes();
+      }
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        modal.classList.add("open");
+        const firstField = modal.querySelector("input, select, textarea");
+        if (firstField) firstField.focus();
+      }
+      function closeModal(modal) {
+        modal.classList.remove("open");
+      }
+      function openActivityModal() {
+        const dates = getTripDates();
+        const dateSelect = document.getElementById("activityDate");
+        dateSelect.innerHTML = dates.map((date, index) => `<option value="${date}">Day ${index + 1} · ${formatDate(date, { month: "short", day: "numeric" })}</option>`).join("");
+        const activeDate = dates[selectedDay];
+        if (activeDate) dateSelect.value = activeDate;
+        document.getElementById("activityForm").reset();
+        if (activeDate) dateSelect.value = activeDate;
+        document.getElementById("activityTime").value = "10:00";
+        openModal("activityModal");
+      }
+      function exportTrip() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `wayfarer-${state.destination.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "trip"}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(link.href);
+        showNotice("Trip data exported as JSON.");
+      }
+      function switchView(name) {
+        document.querySelectorAll(".page-view").forEach(view => view.classList.toggle("active", view.id === `view-${name}`));
+        document.querySelectorAll(".nav button[data-view]").forEach(button => {
+          const active = button.dataset.view === name;
+          button.classList.toggle("active", active);
+          if (active) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+        if (name === "itinerary") renderFullItinerary();
+      }
+      function editTrip() {
+        document.getElementById("destinationInput").value = state.destination;
+        document.getElementById("startDateInput").value = state.start;
+        document.getElementById("endDateInput").value = state.end;
+        document.getElementById("travelersInput").value = state.travelers;
+        document.getElementById("currencyInput").value = state.currency || "USD";
+        document.getElementById("notesInput").value = state.notes || "";
+        openModal("tripModal");
+      }
+      document.querySelectorAll(".nav button[data-view]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
+      document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.go)));
+      document.getElementById("addActivityTop").addEventListener("click", openActivityModal);
+      document.getElementById("addActivityPage").addEventListener("click", openActivityModal);
+      document.getElementById("addExpenseButton").addEventListener("click", openActivityModal);
+      document.getElementById("exportButton").addEventListener("click", exportTrip);
+      document.getElementById("sidebarExport").addEventListener("click", exportTrip);
+      document.getElementById("editTripButton").addEventListener("click", editTrip);
+      document.getElementById("editNotesButton").addEventListener("click", editTrip);
+      document.getElementById("categoryFilter").addEventListener("change", renderFullItinerary);
+      document.getElementById("overviewDays").addEventListener("click", event => {
+        const button = event.target.closest("[data-day]");
+        if (!button) return;
+        selectedDay = Number(button.dataset.day);
+        renderOverviewDays(getTripDates());
+      });
+      document.getElementById("activityForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const cost = Number(form.get("cost") || 0);
+        if (!Number.isFinite(cost) || cost < 0) { showNotice("Enter a valid estimated cost."); return; }
+        state.activities.push({
+          id: `a${Date.now()}`,
+          title: String(form.get("title")).trim(),
+          category: String(form.get("category")),
+          date: String(form.get("date")),
+          time: String(form.get("time") || ""),
+          cost,
+          place: String(form.get("place") || "").trim(),
+          notes: String(form.get("notes") || "").trim()
+        });
+        selectedDay = Math.max(0, getTripDates().indexOf(String(form.get("date"))));
+        saveState();
+        renderAll();
+        closeModal(document.getElementById("activityModal"));
+        event.currentTarget.reset();
+        showNotice("Activity added to your trip.");
+      });
+      document.getElementById("tripForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const start = String(form.get("start"));
+        const end = String(form.get("end"));
+        if (end < start) { showNotice("The end date must be on or after the start date."); return; }
+        if ((dateFromISO(end) - dateFromISO(start)) / 86400000 >= 90) { showNotice("Trips can be up to 90 days long."); return; }
+        state.destination = String(form.get("destination")).trim();
+        state.start = start;
+        state.end = end;
+        state.travelers = Number(form.get("travelers"));
+        state.currency = String(form.get("currency"));
+        state.notes = String(form.get("notes") || "").trim();
+        const dates = getTripDates();
+        state.activities = state.activities.map(item => dates.includes(item.date) ? item : { ...item, date: dates[0] });
+        selectedDay = 0;
+        saveState();
+        renderAll();
+        closeModal(document.getElementById("tripModal"));
+        showNotice("Trip details updated.");
+      });
+      document.getElementById("saveBudgetButton").addEventListener("click", () => {
+        const amount = Number(document.getElementById("budgetInput").value);
+        if (!Number.isFinite(amount) || amount < 0) { showNotice("Enter a valid budget amount."); return; }
+        state.budget = amount;
+        saveState();
+        renderAll();
+        showNotice("Trip budget updated.");
+      });
+      document.getElementById("addPackingForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const input = document.getElementById("newPackingItem");
+        const name = input.value.trim();
+        if (!name) return;
+        state.packing.push({ id: `p${Date.now()}`, name, category: document.getElementById("newPackingCategory").value, done: false });
+        saveState();
+        renderAll();
+        input.value = "";
+        input.focus();
+        showNotice("Item added to your packing list.");
+      });
+      document.addEventListener("change", event => {
+        if (!event.target.matches(".packing-toggle")) return;
+        const item = state.packing.find(entry => entry.id === event.target.dataset.id);
+        if (!item) return;
+        item.done = event.target.checked;
+        saveState();
+        renderAll();
+      });
+      document.addEventListener("click", event => {
+        const removeActivity = event.target.closest("[data-remove-activity]");
+        if (removeActivity) {
+          state.activities = state.activities.filter(item => item.id !== removeActivity.dataset.removeActivity);
+          saveState();
+          renderAll();
+          showNotice("Activity removed.");
+          return;
+        }
+        const removePacking = event.target.closest("[data-remove-packing]");
+        if (removePacking) {
+          state.packing = state.packing.filter(item => item.id !== removePacking.dataset.removePacking);
+          saveState();
+          renderAll();
+          showNotice("Packing list item removed.");
+          return;
+        }
+        const close = event.target.closest("[data-close]");
+        if (close) closeModal(close.closest(".modal-backdrop"));
+        if (event.target.classList.contains("modal-backdrop")) closeModal(event.target);
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(closeModal);
+      });
+      document.getElementById("startDateInput").addEventListener("change", event => {
+        document.getElementById("endDateInput").min = event.target.value;
+      });
+      state = loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
